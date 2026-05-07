@@ -76,4 +76,13 @@ where p.slug = 'q3-working-day-count'
     where d.puzzle_id = p.id and d.label = 'default'
   );
 
+-- ------------------------------------------------------------
+-- Admin promotion (manual, local dev only).
+--
+-- After signing in and picking a username via /onboarding, run:
+--   update public.profiles set role = 'admin' where username = '<your-username>';
+--
+-- The Admin button appears in the site header and /admin becomes accessible.
+-- ------------------------------------------------------------
+
 select 'seed.sql executed' as status;

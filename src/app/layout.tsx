@@ -59,6 +59,7 @@ export default async function RootLayout({
               ? {
                   username: user.profile.username,
                   avatar_url: user.profile.avatar_url,
+                  isAdmin: user.profile.role === "admin",
                 }
               : null
           }

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 type SessionUser = {
   username: string;
   avatar_url: string | null;
+  isAdmin: boolean;
 };
 
 const NAV = [
@@ -64,6 +65,13 @@ export function SiteHeader({ user }: { user: SessionUser | null }) {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          {user?.isAdmin && (
+            <Link href="/admin" className="inline-flex" aria-label="Admin">
+              <Button variant="ghost" size="sm">
+                Admin
+              </Button>
+            </Link>
+          )}
           <ThemeToggle />
           {user ? (
             <Link
