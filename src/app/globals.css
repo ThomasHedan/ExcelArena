@@ -1,0 +1,210 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ExcelArena — design tokens
+   Single source of truth. Mirrors the design system spec.
+   ============================================================ */
+
+:root {
+  /* Light surface */
+  --background: #fafaf7;
+  --foreground: #0a0a0a;
+  --muted: #f1f0ec;
+  --muted-foreground: #6b6b6b;
+  --border: #e5e4df;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --input: #ffffff;
+  --ring: rgba(22, 163, 74, 0.45);
+
+  /* Accent (default green) */
+  --accent: #16a34a;
+  --accent-foreground: #ffffff;
+  --accent-soft: rgba(22, 163, 74, 0.08);
+  --accent-soft-strong: rgba(22, 163, 74, 0.16);
+
+  /* Difficulty */
+  --diff-easy: #10b981;
+  --diff-medium: #f59e0b;
+  --diff-hard: #ef4444;
+  --diff-expert: #a855f7;
+
+  /* Ranks */
+  --rank-bronze: #cd7f32;
+  --rank-silver: #b8b8b8;
+  --rank-gold: #e0b526;
+  --rank-diamond: #60a5fa;
+  --rank-master: #a855f7;
+
+  /* Semantic */
+  --destructive: #dc2626;
+  --warning: #d97706;
+  --success: #16a34a;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Shadows — extremely subtle */
+  --shadow-1: 0 1px 0 rgba(10, 10, 10, 0.04), 0 1px 2px rgba(10, 10, 10, 0.04);
+  --shadow-2:
+    0 2px 6px rgba(10, 10, 10, 0.06), 0 1px 2px rgba(10, 10, 10, 0.04);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --background: #0b0b0c;
+  --foreground: #f5f5f2;
+  --muted: #161618;
+  --muted-foreground: #a1a1a1;
+  --border: #26262a;
+  --card: #111113;
+  --card-foreground: #f5f5f2;
+  --input: #141416;
+  --ring: rgba(22, 163, 74, 0.55);
+
+  --accent-soft: rgba(22, 163, 74, 0.12);
+  --accent-soft-strong: rgba(22, 163, 74, 0.22);
+
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* Map CSS vars to Tailwind 4 theme tokens for utility classes
+   (bg-background, text-foreground, border-border, ring-ring, etc.). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-strong: var(--accent-soft-strong);
+  --color-diff-easy: var(--diff-easy);
+  --color-diff-medium: var(--diff-medium);
+  --color-diff-hard: var(--diff-hard);
+  --color-diff-expert: var(--diff-expert);
+  --color-rank-bronze: var(--rank-bronze);
+  --color-rank-silver: var(--rank-silver);
+  --color-rank-gold: var(--rank-gold);
+  --color-rank-diamond: var(--rank-diamond);
+  --color-rank-master: var(--rank-master);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+
+  --font-display:
+    var(--font-geist-sans), "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace,
+    "SFMono-Regular", monospace;
+}
+
+/* ----- Base reset ----- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--background);
+  color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+  letter-spacing: -0.005em;
+  position: relative;
+  min-height: 100dvh;
+}
+
+/* Subtle grain on background */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-theme="dark"] body::before {
+  opacity: 0.05;
+}
+
+/* Make sure root content sits above the grain */
+body > * {
+  position: relative;
+  z-index: 1;
+}
+
+a {
+  color: inherit;
+}
+button {
+  font-family: inherit;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+.font-body {
+  font-family: var(--font-body);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Focus ring (generic) */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Difficulty dots used inline by components */
+.diff-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.diff-dot.easy {
+  background: var(--diff-easy);
+}
+.diff-dot.medium {
+  background: var(--diff-medium);
+}
+.diff-dot.hard {
+  background: var(--diff-hard);
+}
+.diff-dot.expert {
+  background: var(--diff-expert);
+}
