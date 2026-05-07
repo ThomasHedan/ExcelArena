@@ -57,6 +57,26 @@ export default async function ProfilePage({
     .eq("user_id", profile.id)
     .eq("status", "solved");
 
+  // Badges catalog + this user's awards.
+  const [{ data: catalog }, { data: userBadgesRaw }] = await Promise.all([
+    supabase
+      .from("badges")
+      .select("slug, name, description, icon")
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("user_badges")
+      .select("awarded_at, badges ( slug )")
+      .eq("user_id", profile.id),
+  ]);
+
+  const awardedAtBySlug = new Map<string, string>();
+  for (const row of userBadgesRaw ?? []) {
+    const b = row.badges as { slug?: string } | { slug?: string }[] | null;
+    const slug = Array.isArray(b) ? b[0]?.slug : b?.slug;
+    if (slug) awardedAtBySlug.set(slug, row.awarded_at);
+  }
+  const unlockedCount = awardedAtBySlug.size;
+
   return (
     <div className="mx-auto w-full max-w-[900px] px-8 py-16">
       <header className="border-border mb-10 flex flex-wrap items-end justify-between gap-6 border-b pb-8">
@@ -122,6 +142,65 @@ export default async function ProfilePage({
           </div>
         </Card>
       </div>
+
+      {/* Badges */}
+      {catalog && catalog.length > 0 && (
+        <section className="mb-12">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="font-display text-muted-foreground text-[11px] font-medium tracking-[0.14em] uppercase">
+              Badges
+            </h2>
+            <span className="text-muted-foreground font-mono text-[11px]">
+              {unlockedCount} / {catalog.length} unlocked
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {catalog.map((b) => {
+              const awardedAt = awardedAtBySlug.get(b.slug);
+              const unlocked = awardedAt !== undefined;
+              return (
+                <div
+                  key={b.slug}
+                  className={
+                    "border-border flex items-start gap-3 rounded-[var(--radius-lg)] border p-4 transition-opacity " +
+                    (unlocked
+                      ? "bg-card"
+                      : "bg-card/40 opacity-50 grayscale")
+                  }
+                >
+                  <div
+                    aria-hidden
+                    className="text-2xl leading-none"
+                    style={{ filter: unlocked ? undefined : "saturate(0)" }}
+                  >
+                    {b.icon}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <div className="font-display text-sm font-medium tracking-tight">
+                      {b.name}
+                    </div>
+                    <div className="text-muted-foreground text-xs leading-snug">
+                      {b.description}
+                    </div>
+                    <div className="text-muted-foreground mt-1 font-mono text-[10px] tracking-[0.06em] uppercase">
+                      {unlocked
+                        ? `Earned ${new Date(awardedAt!).toLocaleDateString(
+                            "en-GB",
+                            {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            },
+                          )}`
+                        : "Locked"}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Submission history */}
       <section>

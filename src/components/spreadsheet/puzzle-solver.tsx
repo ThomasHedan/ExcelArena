@@ -257,6 +257,34 @@ function ServerResultBanner({
             </div>
           </div>
         )}
+
+        {result.newBadges.length > 0 && (
+          <div className="border-border mt-3 border-t pt-3">
+            <div className="text-muted-foreground mb-2 font-mono text-[10px] tracking-[0.14em] uppercase">
+              {result.newBadges.length === 1
+                ? "Badge unlocked"
+                : `${result.newBadges.length} badges unlocked`}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {result.newBadges.map((b) => (
+                <div
+                  key={b.slug}
+                  className="border-border bg-[var(--background)] flex items-center gap-2 rounded-full border px-3 py-1.5"
+                >
+                  <span className="text-base leading-none" aria-hidden>
+                    {b.icon}
+                  </span>
+                  <div className="flex flex-col leading-tight">
+                    <span className="text-xs font-medium">{b.name}</span>
+                    <span className="text-muted-foreground text-[10px]">
+                      {b.description}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

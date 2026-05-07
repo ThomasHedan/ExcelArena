@@ -13,6 +13,13 @@ import type { SheetCell, ExpectedOutput } from "@/lib/spreadsheet/types";
 
 export type CellResult = "ok" | "ko";
 
+export type AwardedBadge = {
+  slug: string;
+  name: string;
+  description: string;
+  icon: string;
+};
+
 export type SubmitResult =
   | {
       ok: true;
@@ -23,6 +30,7 @@ export type SubmitResult =
       newLevel: number;
       newStreak: number;
       isFirstSolve: boolean;
+      newBadges: AwardedBadge[];
     }
   | { ok: false; error: string };
 
@@ -85,6 +93,13 @@ export async function submitSolution(
   }
 
   const score = grade.status === "accepted" ? puzzle.xp_reward : 0;
+
+  // Count prior attempts BEFORE inserting — drives the perfect-first-try badge.
+  const { count: priorAttempts } = await supabase
+    .from("submissions")
+    .select("*", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("puzzle_id", puzzleId);
 
   // ----------------------------------------------------------------
   // Persist submission
@@ -160,6 +175,20 @@ export async function submitSolution(
       .eq("id", user.id);
   }
 
+  // ----------------------------------------------------------------
+  // Award badges (only on first solve — all current triggers depend on
+  // XP / streak / level which only change at that moment).
+  // ----------------------------------------------------------------
+
+  let newBadges: AwardedBadge[] = [];
+  if (isFirstSolve) {
+    newBadges = await awardBadges(supabase, user.id, {
+      isPerfectFirstTry: (priorAttempts ?? 0) === 0,
+      newLevel,
+      newStreak,
+    });
+  }
+
   revalidatePath(`/profile/${user.profile.username}`);
 
   return {
@@ -171,7 +200,73 @@ export async function submitSolution(
     newLevel,
     newStreak,
     isFirstSolve,
+    newBadges,
   };
+}
+
+// ----------------------------------------------------------------
+// Badge attribution
+// ----------------------------------------------------------------
+
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
+
+type BadgeContext = {
+  isPerfectFirstTry: boolean;
+  newLevel: number;
+  newStreak: number;
+};
+
+async function awardBadges(
+  supabase: SupabaseClient,
+  userId: string,
+  ctx: BadgeContext,
+): Promise<AwardedBadge[]> {
+  // Existing badge slugs for this user.
+  const { data: existing } = await supabase
+    .from("user_badges")
+    .select("badges ( slug )")
+    .eq("user_id", userId);
+
+  const existingSlugs = new Set<string>(
+    (existing ?? []).flatMap((row) => {
+      const b = row.badges;
+      const slug = Array.isArray(b) ? b[0]?.slug : (b as { slug?: string } | null)?.slug;
+      return slug ? [slug] : [];
+    }),
+  );
+
+  const candidates: { slug: string; qualifies: boolean }[] = [
+    { slug: "first-solve", qualifies: true },
+    { slug: "perfect-first-try", qualifies: ctx.isPerfectFirstTry },
+    { slug: "streak-3", qualifies: ctx.newStreak >= 3 },
+    { slug: "streak-7", qualifies: ctx.newStreak >= 7 },
+    { slug: "level-5", qualifies: ctx.newLevel >= 5 },
+    { slug: "level-10", qualifies: ctx.newLevel >= 10 },
+  ];
+
+  const targetSlugs = candidates
+    .filter((c) => c.qualifies && !existingSlugs.has(c.slug))
+    .map((c) => c.slug);
+
+  if (targetSlugs.length === 0) return [];
+
+  const { data: badges } = await supabase
+    .from("badges")
+    .select("id, slug, name, description, icon")
+    .in("slug", targetSlugs);
+
+  if (!badges || badges.length === 0) return [];
+
+  await supabase
+    .from("user_badges")
+    .insert(badges.map((b) => ({ user_id: userId, badge_id: b.id })));
+
+  return badges.map((b) => ({
+    slug: b.slug,
+    name: b.name,
+    description: b.description,
+    icon: b.icon,
+  }));
 }
 
 // ----------------------------------------------------------------
