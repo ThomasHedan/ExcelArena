@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { DiffTag } from "@/components/ui/diff-tag";
+import { SpreadsheetPreview } from "@/components/spreadsheet/preview";
 
 export default function HomePage() {
   return (
@@ -39,7 +40,7 @@ export default function HomePage() {
                   <ArrowRight size={14} aria-hidden />
                 </Button>
               </Link>
-              <Link href="/puzzles">
+              <Link href="/puzzles/q3-working-day-count">
                 <Button size="lg" variant="secondary">
                   View a sample puzzle
                 </Button>
@@ -47,10 +48,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Static illustration placeholder for PR 1 — replaced in PR 3. */}
-          <Card className="text-muted-foreground flex aspect-[4/3.1] items-center justify-center text-sm">
-            <span className="font-mono">spreadsheet preview · PR 3</span>
-          </Card>
+          <SpreadsheetPreview />
         </div>
       </section>
 

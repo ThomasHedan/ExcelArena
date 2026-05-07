@@ -5,9 +5,10 @@ import { ArrowLeft } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { DiffTag } from "@/components/ui/diff-tag";
 import type { Difficulty } from "@/components/ui/diff-tag";
+import { PuzzleSolver } from "@/components/spreadsheet/puzzle-solver";
+import { parseDataset } from "@/lib/spreadsheet/parse-dataset";
 
 type Params = { slug: string };
 
@@ -58,13 +59,17 @@ export default async function PuzzleDetailPage({
     ?.filter((d) => d.is_sample)
     .sort((a, b) => a.sort_order - b.sort_order)[0];
 
+  const dataset = sampleDataset
+    ? parseDataset(sampleDataset.input_sheet_json, sampleDataset.expected_output)
+    : null;
+
   const formattedRate =
     Number(puzzle.success_rate) % 1 === 0
       ? String(puzzle.success_rate)
       : Number(puzzle.success_rate).toFixed(1);
 
   return (
-    <div className="mx-auto w-full max-w-[900px] px-8 py-16">
+    <div className="mx-auto w-full max-w-[1100px] px-8 py-16">
       {/* Back nav */}
       <Link
         href="/puzzles"
@@ -92,27 +97,44 @@ export default async function PuzzleDetailPage({
         )}
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
-        {/* Left: description + CTA */}
-        <div>
-          <section className="mb-8">
-            <h2 className="font-display text-muted-foreground mb-4 text-[11px] font-medium tracking-[0.14em] uppercase">
-              Problem statement
-            </h2>
-            <div className="prose-sm prose-neutral text-foreground max-w-none leading-relaxed">
-              <ProblemBody markdown={puzzle.description} />
-            </div>
-          </section>
-
-          <Button size="lg" disabled className="w-full sm:w-auto">
-            Start solving
-            <span className="text-muted-foreground ml-2 text-xs font-normal">
-              · spreadsheet editor in PR 3
+      {/* Spreadsheet — top-of-fold for solving UX */}
+      <section className="mb-12">
+        <div className="text-muted-foreground mb-4 flex items-center justify-between text-[11px] font-medium tracking-[0.14em] uppercase">
+          <span>Worksheet</span>
+          {dataset && (
+            <span className="font-mono normal-case tracking-normal">
+              {Object.keys(dataset.expected).length} cell
+              {Object.keys(dataset.expected).length === 1 ? "" : "s"} to fill ·{" "}
+              {Object.keys(dataset.expected).join(", ")}
             </span>
-          </Button>
+          )}
         </div>
+        {dataset ? (
+          <PuzzleSolver
+            rows={dataset.rows}
+            cols={dataset.cols}
+            initialCells={dataset.cells}
+            expectedOutput={dataset.expected}
+          />
+        ) : (
+          <Card className="text-muted-foreground p-8 text-center text-sm">
+            This puzzle has no playable dataset yet.
+          </Card>
+        )}
+      </section>
 
-        {/* Right: stats + sample output */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_240px]">
+        {/* Left: description */}
+        <section>
+          <h2 className="font-display text-muted-foreground mb-4 text-[11px] font-medium tracking-[0.14em] uppercase">
+            Problem statement
+          </h2>
+          <div className="prose-sm prose-neutral text-foreground max-w-none leading-relaxed">
+            <ProblemBody markdown={puzzle.description} />
+          </div>
+        </section>
+
+        {/* Right: stats */}
         <aside className="flex flex-col gap-4">
           <Card>
             <span className="text-muted-foreground font-mono text-xs tracking-[0.14em] uppercase">
@@ -130,17 +152,6 @@ export default async function PuzzleDetailPage({
               {formattedRate}%
             </div>
           </Card>
-
-          {sampleDataset && (
-            <Card>
-              <span className="text-muted-foreground font-mono text-xs tracking-[0.14em] uppercase">
-                Expected output
-              </span>
-              <pre className="bg-background border-border mt-3 overflow-x-auto rounded-[var(--radius-md)] border p-3 font-mono text-xs">
-                {JSON.stringify(sampleDataset.expected_output, null, 2)}
-              </pre>
-            </Card>
-          )}
         </aside>
       </div>
     </div>
