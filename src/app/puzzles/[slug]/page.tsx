@@ -9,6 +9,7 @@ import { DiffTag } from "@/components/ui/diff-tag";
 import type { Difficulty } from "@/components/ui/diff-tag";
 import { PuzzleSolver } from "@/components/spreadsheet/puzzle-solver";
 import { parseDataset } from "@/lib/spreadsheet/parse-dataset";
+import { getCurrentUser } from "@/lib/auth/get-current-user";
 
 type Params = { slug: string };
 
@@ -54,6 +55,11 @@ export default async function PuzzleDetailPage({
     .maybeSingle();
 
   if (!puzzle) notFound();
+
+  const me = await getCurrentUser();
+  const currentUser = me
+    ? { id: me.id, username: me.profile.username }
+    : null;
 
   const sampleDataset = puzzle.puzzle_datasets
     ?.filter((d) => d.is_sample)
@@ -115,6 +121,8 @@ export default async function PuzzleDetailPage({
             cols={dataset.cols}
             initialCells={dataset.cells}
             expectedOutput={dataset.expected}
+            puzzleId={puzzle.id}
+            currentUser={currentUser}
           />
         ) : (
           <Card className="text-muted-foreground p-8 text-center text-sm">

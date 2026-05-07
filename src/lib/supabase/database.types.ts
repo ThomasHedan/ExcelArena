@@ -146,6 +146,7 @@ export type Database = {
           status?: "pending" | "accepted" | "wrong_answer" | "error";
           answer_json?: Record<string, unknown> | null;
           score?: number | null;
+          evaluated_at?: string | null;
         };
         Update: {
           status?: "pending" | "accepted" | "wrong_answer" | "error";
