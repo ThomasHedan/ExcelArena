@@ -74,24 +74,30 @@ export default function HomePage() {
 
         <div className="grid gap-4 md:grid-cols-3">
           {FEATURED.map((p) => (
-            <Card key={p.title} interactive className="flex flex-col gap-4">
-              <header className="flex items-center justify-between">
-                <DiffTag difficulty={p.difficulty} />
-                <Badge variant="mono">+{p.xp} XP</Badge>
-              </header>
-              <h3 className="font-display m-0 min-h-[44px] text-lg font-medium tracking-[-0.01em]">
-                {p.title}
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {p.tags.map((t) => (
-                  <Badge key={t}>{t}</Badge>
-                ))}
-              </div>
-              <div className="border-border text-muted-foreground mt-auto flex items-center gap-4 border-t pt-4 text-xs">
-                <span className="font-mono">{p.solves} solves</span>
-                <span className="font-mono">{p.rate}% rate</span>
-              </div>
-            </Card>
+            <Link
+              key={p.slug}
+              href={`/puzzles/${p.slug}`}
+              className="no-underline"
+            >
+              <Card interactive className="flex h-full flex-col gap-4">
+                <header className="flex items-center justify-between">
+                  <DiffTag difficulty={p.difficulty} />
+                  <Badge variant="mono">+{p.xp} XP</Badge>
+                </header>
+                <h3 className="font-display m-0 min-h-[44px] text-lg font-medium tracking-[-0.01em]">
+                  {p.title}
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {p.tags.map((t) => (
+                    <Badge key={t}>{t}</Badge>
+                  ))}
+                </div>
+                <div className="border-border text-muted-foreground mt-auto flex items-center gap-4 border-t pt-4 text-xs">
+                  <span className="font-mono">{p.solves} solves</span>
+                  <span className="font-mono">{p.rate}% rate</span>
+                </div>
+              </Card>
+            </Link>
           ))}
         </div>
       </section>
@@ -99,8 +105,11 @@ export default function HomePage() {
   );
 }
 
+// Hardcoded so the home renders identically even when the DB is offline.
+// Slugs must match `supabase/seed.sql`.
 const FEATURED = [
   {
+    slug: "q3-working-day-count",
     title: "Q3 working-day count",
     difficulty: "easy" as const,
     xp: 25,
@@ -109,14 +118,16 @@ const FEATURED = [
     rate: 81,
   },
   {
-    title: "Pivot of sales by region",
+    slug: "monthly-pivot-of-sales",
+    title: "Monthly pivot of sales",
     difficulty: "medium" as const,
     xp: 45,
-    tags: ["Pivot", "Aggregation"],
+    tags: ["Pivot", "SUMIF"],
     solves: "1 248",
     rate: 64,
   },
   {
+    slug: "bidirectional-client-lookup",
     title: "Bidirectional client lookup",
     difficulty: "expert" as const,
     xp: 120,
