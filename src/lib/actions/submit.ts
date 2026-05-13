@@ -5,6 +5,7 @@ import { HyperFormula } from "hyperformula";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth/get-current-user";
 import { a1ToRC } from "@/lib/spreadsheet/coords";
+import { HF_CONFIG } from "@/lib/spreadsheet/hf-config";
 import type { SheetCell, ExpectedOutput } from "@/lib/spreadsheet/types";
 
 // ----------------------------------------------------------------
@@ -325,7 +326,7 @@ function gradeSheet(
     }
   }
 
-  const hf = HyperFormula.buildFromArray(data, { licenseKey: "gpl-v3" });
+  const hf = HyperFormula.buildFromArray(data, HF_CONFIG);
 
   try {
     const cellResults: Record<string, CellResult> = {};

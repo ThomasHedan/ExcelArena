@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { SpreadsheetGrid, type CellStatus } from "./grid";
 import { a1ToRC, rcToA1 } from "@/lib/spreadsheet/coords";
 import { submitSolution, type SubmitResult } from "@/lib/actions/submit";
+import { HF_CONFIG } from "@/lib/spreadsheet/hf-config";
 import type {
   ExpectedOutput,
   SheetCell,
@@ -54,9 +55,7 @@ export function PuzzleSolver({
   // Lazy-init HyperFormula on mount. HF can't run during SSR, so we have to
   // instantiate inside an effect — the resulting setState is unavoidable.
   React.useEffect(() => {
-    const hf = HyperFormula.buildFromArray(toHFData(initialMatrix), {
-      licenseKey: "gpl-v3",
-    });
+    const hf = HyperFormula.buildFromArray(toHFData(initialMatrix), HF_CONFIG);
     hfRef.current = hf;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHfReady(true);
@@ -90,13 +89,17 @@ export function PuzzleSolver({
     (row: number, col: number) => {
       const hf = hfRef.current;
       if (!hf) return undefined;
+      // Only substitute the displayed value for formula cells. For data cells
+      // — including ISO-8601 date strings HF parses into serials like 45121 —
+      // we want to show the raw text the user typed, not the computed value.
+      const raw = values[row]?.[col] ?? "";
+      if (!raw.startsWith("=")) return undefined;
       const v = hf.getCellValue({ sheet: 0, row, col });
       if (v && typeof v === "object" && "type" in v) {
         return `#${(v as { type: string }).type}!`;
       }
       return v as string | number | boolean | null;
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [values],
   );
 
@@ -145,9 +148,7 @@ export function PuzzleSolver({
   const handleReset = () => {
     const old = hfRef.current;
     if (old) old.destroy();
-    const hf = HyperFormula.buildFromArray(toHFData(initialMatrix), {
-      licenseKey: "gpl-v3",
-    });
+    const hf = HyperFormula.buildFromArray(toHFData(initialMatrix), HF_CONFIG);
     hfRef.current = hf;
     setValues(initialMatrix);
     setLocalResult(null);
