@@ -8,6 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { DiffTag } from "@/components/ui/diff-tag";
 import type { Difficulty } from "@/components/ui/diff-tag";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ActivityHeatmap } from "@/components/profile/activity-heatmap";
+import { DifficultyBreakdown } from "@/components/profile/difficulty-breakdown";
+import { XPCurve } from "@/components/profile/xp-curve";
 
 type Params = { username: string };
 
@@ -56,6 +59,41 @@ export default async function ProfilePage({
     .select("*", { count: "exact", head: true })
     .eq("user_id", profile.id)
     .eq("status", "solved");
+
+  // 90-day window — used for both the activity heatmap and the XP curve.
+  const ninetyDaysAgo = new Date();
+  ninetyDaysAgo.setUTCDate(ninetyDaysAgo.getUTCDate() - 89);
+  const { data: recentAccepted } = await supabase
+    .from("submissions")
+    .select("submitted_at, score")
+    .eq("user_id", profile.id)
+    .eq("status", "accepted")
+    .gte("submitted_at", ninetyDaysAgo.toISOString())
+    .order("submitted_at", { ascending: true });
+
+  // Difficulty breakdown: full published catalog + this user's solved set,
+  // both projected down to just the difficulty bucket.
+  const [{ data: publishedRows }, { data: solvedRows }] = await Promise.all([
+    supabase
+      .from("puzzles")
+      .select("difficulty")
+      .eq("is_published", true),
+    supabase
+      .from("user_puzzle_status")
+      .select("puzzles ( difficulty )")
+      .eq("user_id", profile.id)
+      .eq("status", "solved"),
+  ]);
+  const solvedDifficulties: { difficulty: string }[] = (solvedRows ?? [])
+    .map((row) => {
+      const p = row.puzzles as
+        | { difficulty?: string }
+        | { difficulty?: string }[]
+        | null;
+      const d = Array.isArray(p) ? p[0]?.difficulty : p?.difficulty;
+      return d ? { difficulty: d } : null;
+    })
+    .filter((x): x is { difficulty: string } => x !== null);
 
   // Badges catalog + this user's awards.
   const [{ data: catalog }, { data: userBadgesRaw }] = await Promise.all([
@@ -141,6 +179,19 @@ export default async function ProfilePage({
             {solvedCount ?? 0}
           </div>
         </Card>
+      </div>
+
+      {/* Activity heatmap */}
+      <ActivityHeatmap
+        timestamps={(recentAccepted ?? []).map((r) => r.submitted_at)}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <DifficultyBreakdown
+          allPublished={publishedRows ?? []}
+          solvedByUser={solvedDifficulties}
+        />
+        <XPCurve events={recentAccepted ?? []} />
       </div>
 
       {/* Badges */}
